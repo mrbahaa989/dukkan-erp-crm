@@ -42,6 +42,13 @@ export function summarizeSnapshotTotals(data) {
     activeExpensesTotal = round2(activeExpensesTotal + round2(e.amount));
   }
 
+  const deals = Array.isArray(data?.deals) ? data.deals : [];
+  const quotes = Array.isArray(data?.quotes) ? data.quotes : [];
+  const consents = Array.isArray(data?.crmConsents) ? data.crmConsents : [];
+  const tasks = Array.isArray(data?.crmTasks) ? data.crmTasks : [];
+  const campaigns = Array.isArray(data?.crmCampaigns) ? data.crmCampaigns : [];
+  const loyaltyEntries = Array.isArray(data?.crmLoyaltyLedger) ? data.crmLoyaltyLedger : [];
+
   return {
     productsCount: products.length,
     partiesCount: parties.length,
@@ -51,6 +58,12 @@ export function summarizeSnapshotTotals(data) {
     vatTotal,
     netRevenue,
     expensesTotal: activeExpensesTotal,
+    dealsCount: deals.length,
+    quotesCount: quotes.length,
+    consentsCount: consents.length,
+    tasksCount: tasks.length,
+    campaignsCount: campaigns.length,
+    loyaltyEntriesCount: loyaltyEntries.length,
   };
 }
 
@@ -70,6 +83,12 @@ export function reconcileTotals(local, remote, { tolerance = 0.01 } = {}) {
     'vatTotal',
     'netRevenue',
     'expensesTotal',
+    'dealsCount',
+    'quotesCount',
+    'consentsCount',
+    'tasksCount',
+    'campaignsCount',
+    'loyaltyEntriesCount',
   ]);
   /** @type {Array<{ field: string, local: number, remote: number, delta: number }>} */
   const mismatches = [];
@@ -99,6 +118,12 @@ export function reconcileTotals(local, remote, { tolerance = 0.01 } = {}) {
       vatTotal: round2(remote.vatTotal),
       netRevenue: round2(remote.netRevenue),
       expensesTotal: round2(remote.expensesTotal),
+      dealsCount: round2(remote.dealsCount),
+      quotesCount: round2(remote.quotesCount),
+      consentsCount: round2(remote.consentsCount),
+      tasksCount: round2(remote.tasksCount),
+      campaignsCount: round2(remote.campaignsCount),
+      loyaltyEntriesCount: round2(remote.loyaltyEntriesCount),
     },
     deltas,
     mismatches,

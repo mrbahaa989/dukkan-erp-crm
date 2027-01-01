@@ -64,6 +64,12 @@ test('pg-reconcile summarizes snapshot totals and detects parity vs drift accura
       { id: 'e1', amount: 50, voided: false },
       { id: 'e2', amount: 300, voided: true },
     ],
+    deals: [{ id: 'd1' }],
+    quotes: [{ id: 'q1' }, { id: 'q2' }],
+    crmConsents: [{ phoneKey: '101234567' }],
+    crmTasks: [{ id: 't1' }],
+    crmCampaigns: [{ id: 'camp1' }],
+    crmLoyaltyLedger: [{ id: 'l1' }, { id: 'l2' }],
   };
 
   const local = summarizeSnapshotTotals(snapshot);
@@ -76,17 +82,24 @@ test('pg-reconcile summarizes snapshot totals and detects parity vs drift accura
     vatTotal: 42,
     netRevenue: 300,
     expensesTotal: 50,
+    dealsCount: 1,
+    quotesCount: 2,
+    consentsCount: 1,
+    tasksCount: 1,
+    campaignsCount: 1,
+    loyaltyEntriesCount: 2,
   });
 
   const matched = reconcileTotals(local, { ...local });
   assert.equal(matched.ok, true);
   assert.equal(matched.mismatches.length, 0);
 
-  const drifted = reconcileTotals(local, { ...local, grossTotal: 340, vatTotal: 40 });
+  const drifted = reconcileTotals(local, { ...local, grossTotal: 340, vatTotal: 40, loyaltyEntriesCount: 1 });
   assert.equal(drifted.ok, false);
-  assert.equal(drifted.mismatches.length, 2);
+  assert.equal(drifted.mismatches.length, 3);
   assert.equal(drifted.deltas.grossTotal, -2);
   assert.equal(drifted.deltas.vatTotal, -2);
+  assert.equal(drifted.deltas.loyaltyEntriesCount, -1);
 });
 
 test('HTTP server exposes /health/live, /health/ready, x-request-id, and guards /api/pg/reconcile', async () => {

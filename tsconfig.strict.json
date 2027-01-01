@@ -32,6 +32,9 @@
     "src/crm-growth-routes.js",
     "src/logger.js",
     "src/pg-reconcile.js",
-    "src/pg-routes.js"
+    "src/pg-routes.js",
+    "src/catalog-index.js",
+    "src/eta-client.js",
+    "src/rep-security.js"
   ]
 }

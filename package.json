@@ -22,7 +22,8 @@
     "init:env": "node scripts/init-production-env.mjs",
     "audit:golive": "node scripts/go-live-audit.mjs",
     "audit:customer": "node scripts/customer-handoff.mjs",
-    "audit:full": "node scripts/full-approval.mjs"
+    "audit:full": "node scripts/full-approval.mjs",
+    "bench:crm": "node scripts/load-benchmark.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

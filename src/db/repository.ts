@@ -2,7 +2,11 @@ import { and, desc, eq, gt, like, lte, sql } from 'drizzle-orm';
 import { getDb } from './index.ts';
 import {
   batches,
+  crmCampaigns,
+  crmConsents,
+  crmDeals,
   crmLoyaltyLedger,
+  crmQuotes,
   crmTasks,
   expenses,
   parties,
@@ -160,6 +164,30 @@ export async function getPgTotalsForReconciliation(tenantId: number) {
       .select({ total: sql<string>`coalesce(sum(${expenses.amount}), 0)` })
       .from(expenses)
       .where(and(eq(expenses.tenantId, tenantId), eq(expenses.voided, false)));
+    const [dealsRow] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(crmDeals)
+      .where(eq(crmDeals.tenantId, tenantId));
+    const [quotesRow] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(crmQuotes)
+      .where(eq(crmQuotes.tenantId, tenantId));
+    const [consentsRow] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(crmConsents)
+      .where(eq(crmConsents.tenantId, tenantId));
+    const [tasksRow] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(crmTasks)
+      .where(eq(crmTasks.tenantId, tenantId));
+    const [campaignsRow] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(crmCampaigns)
+      .where(eq(crmCampaigns.tenantId, tenantId));
+    const [loyaltyRow] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(crmLoyaltyLedger)
+      .where(eq(crmLoyaltyLedger.tenantId, tenantId));
 
     return {
       productsCount: Number(prodRow?.count || 0),
@@ -170,6 +198,12 @@ export async function getPgTotalsForReconciliation(tenantId: number) {
       vatTotal: toNum(salesAll?.vatTotal),
       netRevenue: toNum(salesAll?.netRevenue),
       expensesTotal: toNum(expRow?.total),
+      dealsCount: Number(dealsRow?.count || 0),
+      quotesCount: Number(quotesRow?.count || 0),
+      consentsCount: Number(consentsRow?.count || 0),
+      tasksCount: Number(tasksRow?.count || 0),
+      campaignsCount: Number(campaignsRow?.count || 0),
+      loyaltyEntriesCount: Number(loyaltyRow?.count || 0),
     };
   } catch (error) {
     console.error('Database reconciliation totals failed:', error);

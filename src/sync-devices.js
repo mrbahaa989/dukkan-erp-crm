@@ -130,6 +130,7 @@ export function claimPairingCode(data, { code = '', deviceId = '', label = '', n
   }
   const givenHash = Buffer.from(hashSecret(rawCode), 'hex');
   const active = data.syncPairingCodes.filter((c) => c && !c.usedAt && c.expiresAt > now);
+  /** @type {any} */
   let matched = null;
   for (const c of active) {
     const stored = Buffer.from(String(c.codeHash || ''), 'hex');
@@ -155,7 +156,7 @@ export function claimPairingCode(data, { code = '', deviceId = '', label = '', n
     warehouseId: matched.warehouseId || '',
     createdBy: matched.createdBy || 'pairing',
   });
-  if (!registered.ok) return { ok: false, status: 400, error: registered.error };
+  if (!registered.ok || !registered.device) return { ok: false, status: 400, error: registered.error };
 
   matched.usedAt = now;
   matched.deviceId = registered.device.id;

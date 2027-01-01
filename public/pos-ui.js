@@ -609,7 +609,7 @@
       <div class="row wrap" style="justify-content:center">
         ${receiptUrl ? `<a class="btn sm soft" href="${esc(receiptUrl)}" target="_blank" rel="noopener">الإيصال الرقمي + التقييم</a>` : ''}
         ${receiptUrl ? `<button class="btn sm" id="cp-rc" type="button">نسخ رابط الإيصال</button>` : ''}
-        ${wa ? `<a class="btn sm primary" href="${wa}" target="_blank" rel="noopener">${icon('chat')} إرسال واتساب</a>` : ''}
+        ${wa ? `<a class="btn sm primary" href="${esc(wa)}" target="_blank" rel="noopener">${icon('chat')} إرسال واتساب</a>` : ''}
       </div>
       <button class="btn primary" data-close type="button">فاتورة جديدة</button>
     </div>`);
