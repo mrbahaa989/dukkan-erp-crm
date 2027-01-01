@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#059669">
+  <title>إنشاء متجر جديد — Dukkan ERP Cloud</title>
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/public-pages.css">
+  <script src="/i18n.js?v=1"></script>
+  <script src="/i18n-pages.js?v=1"></script>
+</head>
+<body>
+  <div class="wrap-narrow" style="max-width:860px">
+    <nav class="mini-nav">
+      <a class="mini-brand" href="/landing">
+        <span class="mini-logo">د</span>
+        <span>DUKKAN ERP Cloud</span>
+      </a>
+      <div class="mini-links">
+        <a class="btn btn-outline btn-sm" href="/landing">الصفحة الرئيسية</a>
+        <a class="btn btn-outline btn-sm" href="/guide">دليل التثبيت</a>
+        <a class="btn btn-soft btn-sm" href="/admin">إدارة المنصة</a>
+        <button class="btn btn-outline btn-sm" id="langToggleBtn" type="button" data-i18n="langToggle" data-i18n-title="langToggleTitle">EN</button>
+      </div>
+    </nav>
+
+    <section class="card" style="margin-bottom:16px">
+      <h1 style="margin:0 0 6px;font-size:24px">افتح مساحة متجرك خلال 30 ثانية</h1>
+      <p style="margin:0;color:var(--muted);font-size:14.5px">يحصل كل متجر على قاعدة بيانات معزولة بالكامل، كاشير، مخزون، متجر إلكتروني، وتجربة مجانية 14 يومًا بدون بطاقة بنكية.</p>
+    </section>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start">
+      <form class="card" id="signupForm" style="display:grid;gap:12px" novalidate>
+        <h2 style="margin:0;font-size:18px">بيانات المتجر والحساب</h2>
+
+        <div class="field">
+          <label for="businessName">اسم المتجر / النشاط</label>
+          <input class="input" id="businessName" type="text" required maxlength="80" placeholder="مثال: أسواق النور">
+        </div>
+
+        <div class="field">
+          <label for="slug">رابط المتجر (إنجليزي وأرقام فقط)</label>
+          <input class="input mono" id="slug" type="text" required maxlength="32" dir="ltr" placeholder="al-noor-market">
+          <div class="msg-inline show" id="slugStatus" style="color:var(--muted);background:transparent;border:0;padding:0;font-size:12.5px">سيعمل متجرك على: <span class="mono" id="slugPreview">/t/your-shop/</span></div>
+        </div>
+
+        <div class="field">
+          <label for="businessType">نوع النشاط</label>
+          <select class="input" id="businessType">
+            <option value="supermarket">سوبر ماركت</option>
+            <option value="mini_market">ميني ماركت</option>
+            <option value="general">محل تجاري عام</option><option value="pharmacy">صيدلية</option><option value="clothing">ملابس وأحذية</option><option value="electronics">موبايلات وإلكترونيات</option><option value="hardware">أدوات ومواد بناء</option><option value="bookshop">مكتبة وهدايا</option><option value="auto_parts">قطع غيار سيارات</option>
+            <option value="spice_shop">عطارة وأوزان</option>
+            <option value="restaurant">مطعم</option>
+            <option value="cafe">كافيه</option>
+            <option value="wholesale">تجارة جملة وتوزيع</option>
+            <option value="retail_wholesale">جملة وقطاعي</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="email">البريد الإلكتروني للمالك</label>
+          <input class="input" id="email" type="email" required maxlength="160" dir="ltr" placeholder="owner@example.com">
+        </div>
+
+        <div class="field">
+          <label for="phone">رقم الهاتف / واتساب (اختياري)</label>
+          <input class="input" id="phone" type="tel" maxlength="32" dir="ltr" placeholder="2010xxxxxxxx">
+        </div>
+
+        <div class="field">
+          <label for="password">كلمة سر المالك (8 أحرف على الأقل)</label>
+          <input class="input" id="password" type="password" required minlength="8" autocomplete="new-password">
+        </div>
+
+        <div class="field">
+          <label for="demoProfile">تهيئة ببيانات تجريبية جاهزة (اختياري)</label>
+          <select class="input" id="demoProfile">
+            <option value="">ابدأ بمتجر فارغ جاهز لإضافة منتجاتي</option>
+            <option value="supermarket">بيانات سوبر ماركت تجريبية</option>
+            <option value="restaurant">بيانات مطعم وكافيه تجريبية</option>
+            <option value="spice_shop">بيانات عطارة وأوزان تجريبية</option>
+            <option value="retail_electronics">بيانات ملابس وإلكترونيات تجريبية</option>
+          </select>
+        </div>
+
+        <div class="msg-inline" id="formMsg"></div>
+        <p style="margin:0;color:var(--muted);font-size:12.5px;line-height:1.6">
+          بإنشاء المتجر فإنك توافق على <a href="/terms" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">شروط الاستخدام</a> و<a href="/privacy" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">سياسة الخصوصية</a> و<a href="/refund" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">سياسة الاسترداد</a>.
+        </p>
+        <button class="btn btn-primary btn-full" type="submit" id="submitBtn">إنشاء متجري وبدء التجربة المجانية</button>
+      </form>
+
+      <aside style="display:grid;gap:12px" id="plansList">
+        <div class="card">
+          <p style="margin:0;color:var(--muted);font-size:13.5px">جاري تحميل الباقات...</p>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="page-foot" style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap">
+      <span>منصة Dukkan ERP السحابية · كل متجر في قاعدة بيانات معزولة بالكامل</span>
+      <a href="/privacy" style="color:inherit">الخصوصية</a>
+      <a href="/terms" style="color:inherit">الشروط</a>
+      <a href="/refund" style="color:inherit">الاسترداد</a>
+    </footer>
+  </div>
+  <script src="/signup.js"></script>
+</body>
+</html>

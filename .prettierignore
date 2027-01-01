@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+data/
+backups/
+backups-export/
+owner-secrets/
+public/vendor/
+public/app.js
+public/core-pages.js
+desktop/resources/
+desktop/dist/
+test-results/
+playwright-report/
+*.min.js
+*.min.css
+package-lock.json

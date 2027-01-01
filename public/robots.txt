@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /landing
+Allow: /store
+Allow: /track
+Allow: /loyalty
+Disallow: /api/
+Disallow: /admin
+Disallow: /t/
+Disallow: /inbox
+Disallow: /hooks/
+Disallow: /webhooks/
+Sitemap: /sitemap.xml

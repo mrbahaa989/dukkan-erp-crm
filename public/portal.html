@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>بوابة العملاء والموردين — Dukkan ERP</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="/style.css?v=6">
+  <script src="/i18n.js?v=1"></script>
+  <script src="/i18n-pages.js?v=1"></script>
+</head>
+<body class="hq-body">
+  <header class="hq-top">
+    <div class="hq-brand">
+      <svg class="hq-logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="#059669"/>
+        <path d="M8 12.5h16l-1.4 9.5a2 2 0 0 1-2 1.7H11.4a2 2 0 0 1-2-1.7L8 12.5Z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M12 12.5V11a4 4 0 1 1 8 0v1.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <strong id="portalShop">بوابة العملاء والموردين</strong>
+        <span class="small muted">كشف الحساب والفواتير والطلبات المباشرة</span>
+      </div>
+    </div>
+    <div class="row" style="gap:8px">
+      <button class="btn sm" id="langToggleBtn" type="button" data-i18n="langToggle" data-i18n-title="langToggleTitle">EN</button>
+      <button class="btn sm" type="button" id="portalRefreshBtn" hidden>تحديث</button>
+    </div>
+  </header>
+
+  <main id="portalRoot" class="hq-main">
+    <div class="card empty">جاري تحميل البوابة...</div>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="/portal.js?v=1"></script>
+</body>
+</html>

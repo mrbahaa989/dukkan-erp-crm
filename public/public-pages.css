@@ -1,0 +1,3 @@
+/* Entry point: split into modular stylesheets for maintainability */
+@import url("/public-store.css");
+@import url("/public-views.css");

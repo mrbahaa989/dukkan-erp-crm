@@ -1,0 +1,6 @@
+{
+  "name": "Dukkan ERP",
+  "description": "Dukkan ERP — نظام عربي متكامل لإدارة المبيعات والمخزون والعملاء والموردين والمشتريات والتقارير الذكية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

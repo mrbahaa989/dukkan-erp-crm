@@ -1,0 +1,95 @@
+{
+  "name": "dukkan-erp-desktop",
+  "version": "1.9.0",
+  "description": "Dukkan ERP Windows desktop installer (Electron + bundled Node 22 SQLite sidecar)",
+  "author": "Bahaa Adam",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "make-ico": "node scripts/make-ico.mjs",
+    "fetch-node": "node scripts/fetch-node-sidecar.mjs",
+    "start": "electron .",
+    "dist:win": "npm run make-ico && npm run fetch-node && electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "overrides": {
+    "minimatch": "^11.0.28",
+    "semver": "^7.8.6",
+    "tar": "^8.2.2"
+  },
+  "build": {
+    "appId": "com.dukkanerp.desktop",
+    "productName": "Dukkan ERP",
+    "copyright": "Copyright © 2026 Bahaa Adam",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../server.js",
+        "to": "app/server.js"
+      },
+      {
+        "from": "../package.json",
+        "to": "app/package.json"
+      },
+      {
+        "from": "../src",
+        "to": "app/src"
+      },
+      {
+        "from": "../public",
+        "to": "app/public"
+      },
+      {
+        "from": "../firebase-applet-config.json",
+        "to": "app/firebase-applet-config.json"
+      },
+      {
+        "from": "build/icon.ico",
+        "to": "icon.ico"
+      },
+      {
+        "from": "scripts/allow-firewall.bat",
+        "to": "allow-firewall.bat"
+      },
+      {
+        "from": "resources/node",
+        "to": "node"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "DukkanERP-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Dukkan ERP",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true
+    }
+  }
+}

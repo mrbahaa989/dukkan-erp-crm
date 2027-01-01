@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="دليل تثبيت وتشغيل نظام دكان ERP للمحل على كمبيوتر Windows والموبايل والتابلت وواجهة مناديب المبيعات وأكثر من جهاز في نفس الشبكة المحلية.">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="دليل تثبيت وتشغيل Dukkan ERP على جميع الأجهزة والمناديب">
+<meta property="og:description" content="شرح مفصّل باللغة العربية لتثبيت نسخة Windows EXE بضغطة زر وتشغيل المحل وصفحة المندوب على أي موبايل أو تابلت أو كمبيوتر.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#059669">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts.css">
+<title>دليل التثبيت وتشغيل الأجهزة — Dukkan ERP</title>
+<style>
+  :root {
+    --bg: #f4f7f6;
+    --surface: #ffffff;
+    --ink: #132220;
+    --muted: #526762;
+    --line: #dbe4e1;
+    --accent: #059669;
+    --accent-dark: #047857;
+    --accent-soft: #e6f6ef;
+    --warn-bg: #fff8e6;
+    --warn-line: #f3d27a;
+    --warn-ink: #7a5200;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .top {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 12px 18px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .top-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand { font-weight: 700; font-size: 17px; color: var(--accent-dark); text-decoration: none; }
+  .spacer { flex: 1; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 7px 14px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover { background: var(--accent-dark); }
+  .wrap { max-width: 960px; margin: 22px auto 48px; padding: 0 16px; display: grid; gap: 16px; }
+  .hero {
+    background: linear-gradient(135deg, #065f46, #059669);
+    color: #fff;
+    border-radius: 16px;
+    padding: 24px 26px;
+  }
+  .hero h1 { margin: 0 0 6px; font-size: 24px; line-height: 1.35; }
+  .hero p { margin: 0; opacity: .94; font-size: 14.5px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 22px;
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--accent-dark);
+  }
+  .num {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  ol, ul { margin: 6px 0 0; padding-inline-start: 22px; }
+  li { margin: 5px 0; }
+  code, pre {
+    font-family: "IBM Plex Mono", Consolas, monospace;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  code {
+    background: #eef3f1;
+    border: 1px solid var(--line);
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  pre {
+    background: #0f1f1c;
+    color: #e6f6ef;
+    padding: 12px 14px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-size: 12.5px;
+    margin: 10px 0 0;
+    line-height: 1.55;
+  }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 10px; }
+  .sub {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    background: #fafcfb;
+  }
+  .sub h3 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+  .warn {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-line);
+    color: var(--warn-ink);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    margin-top: 10px;
+  }
+  .live-url-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent-soft);
+    border: 1px solid #b5e4cf;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 10px;
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 10px; text-align: start; vertical-align: top; }
+  th { background: #f0f5f3; font-weight: 700; }
+  .muted { color: var(--muted); font-size: 13px; }
+  footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 8px 0 20px; }
+  @media print {
+    body { background: #fff; font-size: 12.5px; }
+    .no-print { display: none !important; }
+    .wrap { margin: 0; padding: 0; max-width: 100%; gap: 10px; }
+    .card, .hero { break-inside: avoid; border-color: #cbd5e1; }
+    .hero { color: #000; background: #f1f5f9; border: 1px solid #94a3b8; }
+  }
+</style>
+<script src="/i18n.js?v=1"></script><script src="/i18n-pages.js?v=1"></script></head>
+<body>
+<header class="top no-print">
+  <div class="top-inner">
+    <a class="brand" href="/">دكان ERP</a>
+    <span class="muted">دليل التثبيت وتشغيل جميع الأجهزة</span>
+    <span class="spacer"></span>
+    <a class="btn" href="/#cloud">المزامنة ورمز QR</a>
+    <a class="btn" href="/#reps">المناديب والعهدة</a>
+    <a class="btn" href="/#owner">لوحة المالك</a>
+    <a class="btn" href="/#system">إعدادات النظام</a><button class="btn" id="langToggleBtn" type="button" data-i18n="langToggle" data-i18n-title="langToggleTitle">EN</button>
+    <a class="btn" href="/handover-kit">العقد والتسليم</a>
+    <button class="btn primary" id="printGuideBtn" type="button">طباعة الدليل (A4)</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>دليل تثبيت وتشغيل دكان ERP للمحل والمناديب على أي جهاز</h1>
+    <p>اتبع الخطوات بالترتيب لتثبيت البرنامج بضغطة زر على كمبيوتر المحل الرئيسي، وربط الموبايلات والتابلتات وصفحة كل مندوب مبيعات مع عهدته والعمل أوفلاين بسهولة.</p>
+  </section>
+
+  <section class="card" id="liveLanCard" hidden>
+    <h2><span class="num">★</span>رابط المحل الحالي على الشبكة المحلية</h2>
+    <p class="muted" style="margin:0">هذا هو الرابط الفعّال الآن لفتح النظام من أي جهاز على نفس الواي فاي:</p>
+    <div class="live-url-box">
+      <code id="liveLanUrl" style="font-size:15px;font-weight:700"></code>
+      <button class="btn primary no-print" id="copyLiveLanBtn" type="button">نسخ الرابط</button>
+      <span class="muted" id="copyLiveLanMsg"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">1</span>تحميل وبناء ملف التثبيت (Windows EXE)</h2>
+    <ol>
+      <li>اضغط زر <b>GitHub (مزامنة)</b> لرفع أحدث نسخة إلى مستودعك.</li>
+      <li>في GitHub افتح تبويب <b>Actions</b> ← اختر <b>Build Windows EXE Installer</b> ← اضغط <b>Run workflow</b>.</li>
+      <li>بعد انتهاء البناء (حوالي 5 دقائق)، نزّل <code>DukkanERP-Setup-1.9.0.exe</code> من قسم <b>Artifacts</b> (أو من صفحة <b>Releases</b> عند عمل Tag مثل <code>v1.9.0</code>).</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span>التثبيت بضغطة زر على كمبيوتر المحل الرئيسي</h2>
+    <ol>
+      <li>افتح ملف <code>DukkanERP-Setup-1.9.0.exe</code>.</li>
+      <li>إذا ظهرت رسالة <b>Windows SmartScreen</b> اضغط <b>More info</b> ثم <b>Run anyway</b>.</li>
+      <li>يثبّت البرنامج تلقائياً مع اختصار على سطح المكتب وخادم Node.js 22 مدمج — <b>لا تحتاج أي برامج إضافية</b>.</li>
+      <li>عند أول تشغيل أدخل اسم المحل، نوع النشاط، وكلمة مرور المالك (8 أحرف على الأقل).</li>
+      <li>إغلاق النافذة يبقي البرنامج شغالاً في أيقونة بجانب الساعة (System Tray) ليظل باقي المحل متصلاً.</li>
+    </ol>
+    <div class="warn">تُحفظ بيانات المحل والنسخ الاحتياطية في <code>%APPDATA%\Dukkan ERP\data</code> ولا تُمسح أبداً عند تحديث الإصدار.</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span>فتح جدار الحماية لأجهزة المحل (مرة واحدة فقط)</h2>
+    <ol>
+      <li>اضغط كليك يمين على أيقونة <b>Dukkan ERP</b> بجانب الساعة ← <b>السماح لأجهزة المحل في جدار الحماية</b> ← اضغط <b>Yes</b>.</li>
+      <li>أو افتح <b>CMD</b> كمسؤول والصق الأمر التالي:</li>
+    </ol>
+    <pre>netsh advfirewall firewall add rule name="Dukkan ERP LAN (3000)" dir=in action=allow protocol=TCP localport=3000 profile=private,domain</pre>
+    <p class="muted" style="margin:8px 0 0">تأكد أيضاً أن شبكة الواي فاي في Windows مضبوطة على <b>Private network</b> وليست Public.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">4</span>التشغيل على جميع أجهزة المحل</h2>
+    <p style="margin:0">أضف حسابات الموظفين أولاً من <b>الموظفون والصلاحيات</b> (<code>#team</code>) حتى يدخل كل كاشير برقمه السري. ثم خذ رابط الشبكة أو امسح رمز <b>QR</b> من صفحة <b>المزامنة</b> (<code>#cloud</code>):</p>
+    <div class="grid3">
+      <div class="sub">
+        <h3>كمبيوتر أو لابتوب ثانٍ</h3>
+        <ul>
+          <li>افتح Chrome أو Edge وادخل رابط المحل (مثال <code>http://192.168.1.10:3000</code>).</li>
+          <li>اضغط أيقونة <b>Install</b> بشريط العنوان لتثبيته كبرنامج مستقل.</li>
+          <li>سجّل الدخول بحساب الموظف ليعمل على نفس المخزون فوراً.</li>
+        </ul>
+      </div>
+      <div class="sub">
+        <h3>موبايل أو تابلت Android</h3>
+        <ul>
+          <li>وصّل الجهاز بنفس الواي فاي الخاص بالمحل.</li>
+          <li>امسح رمز <b>QR</b> بكاميرا الموبايل أو افتح الرابط في Chrome.</li>
+          <li>القائمة <b>⋮</b> ← <b>Add to Home screen</b> / <b>Install app</b>.</li>
+        </ul>
+      </div>
+      <div class="sub">
+        <h3>iPhone أو iPad</h3>
+        <ul>
+          <li>وصّل الجهاز بنفس الواي فاي الخاص بالمحل.</li>
+          <li>امسح رمز <b>QR</b> أو افتح الرابط في متصفح <b>Safari</b>.</li>
+          <li>زر المشاركة ⬆️ ← <b>Add to Home Screen</b> ← <b>Add</b>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="warn">للأجهزة التي تعمل <b>أوفلاين</b> أو الفروع: من صفحة <b>المزامنة</b> (<code>#cloud</code>) اضغط <b>توليد كود إقران + QR</b>، وامسحه بالجهاز الثاني ليحفظ الفواتير محلياً ويرفعها تلقائياً عند عودة الاتصال.</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">5</span>تجهيز تطبيق المندوبات (Android APK أو الموبايل <code>/#rep</code>)</h2>
+    <p style="margin:0 0 8px">تفتح واجهة المندوبة مباشرة على <b>صفحة البيع</b> مع قفل صارم على عهدتها، ورفض أي حساب غير حساب مندوبة، ودعم العمل أوفلاين:</p>
+    <ol>
+      <li><b>إنشاء حساب المندوبة (من جهاز المالك):</b> افتح <b>المناديب والعهدة</b> (<code>/#reps</code>) ← <b>+ إضافة مندوب</b> ← اكتب <b>الاسم</b>، <b>هدف المبيعات اليومي</b>، <b>نسبة العمولة من التحصيل الفعلي (%)</b>، <b>حد الخصم (%)</b>، و<b>رقم سري PIN (4–8 أرقام)</b>.</li>
+      <li><b>ربط موبايل واحد لكل مندوبة (QR + PIN):</b> من بطاقة المندوبة في <code>/#reps</code> اضغط <b>ربط موبايل (QR)</b>. افتح التطبيق على موبايلها وامسح الرمز (أو أدخل الكود المكوّن من 6 أرقام) مع الـ PIN. عند ضياع الموبايل اضغط <b>إلغاء الجهاز</b> فورًا لإيقاف دخوله وجلسته.</li>
+      <li><b>يوم العمل والتتبع والخصوصية:</b> تضغط المندوبة <b>ابدأ اليوم</b> (مع موافقة واضحة لمرة واحدة) ليبدأ تتبع الموقع <b>أثناء العمل فقط</b> بإشعار دائم، وتضغط <b>أنهي اليوم</b> لإيقافه فورًا. زر <b>طوارئ</b> يرسل موقعها فورًا لصاحب المحل.</li>
+      <li><b>البيع والموقع الوهمي والآجل:</b> البيع لأي عميل متاح <b>من عهدتها فقط</b> مع تسجيل موقع GPS لكل بيعة (حتى العميل العابر). البيع <b>الآجل</b> يرتفع تلقائيًا لتبويب <b>الاعتمادات</b> لموافقة المالك قبل إصدار الفاتورة. أي <b>موقع وهمي (Fake GPS)</b> ينبّه المالك ويوقف البيع تلقائيًا حتى يُغلق.</li>
+      <li><b>المتابعة من لوحة المالك (<code>/#reps</code>):</b> تبويبات جاهزة تشمل <b>الموقع المباشر</b> و<b>خريطة اليوم</b> (خرائط OpenStreetMap المجانية بدون مفاتيح)، <b>الرصد الذكي</b>، <b>سجل الحضور</b>، <b>التنبيهات</b>، و<b>التسويات</b> اليومية بالعمولة التلقائية.</li>
+      <li><b>السيرفر الثابت (VPS) وبناء ملف APK:</b> راجع ملفَي <code>deploy/VPS_SETUP.md</code> (لتشغيل VPS بدومين خاص وHTTPS تلقائي ونسخ احتياطي يومي) و<code>mobile/rep-app/SETUP_APK.md</code> (لبناء الـ APK تلقائيًا عبر GitHub Actions).</li>
+    </ol>
+    <div class="warn">
+      <b>ملاحظة للطابعة والباركود:</b>
+      داخل تطبيق <b>Android APK</b> تعمل طابعة البلوتوث الحرارية الأصلية، والتتبع في الخلفية أثناء العمل، وكشف الموقع الوهمي بالكامل. داخل المتصفح العادي (على HTTPS) يعمل بديل طباعة <b>58mm</b> وإرسال الفاتورة على <b>واتساب</b> ومسح الباركود بالكاميرا.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">6</span>الطابعة الحرارية، الباركود، وتثبيت الرابط</h2>
+    <ul>
+      <li><b>الطابعة الحرارية (58 / 80 مم):</b> اختر الطابعة ومقاس الورق من صفحة <b>النظام</b> (<code>#system</code>) لتفعيل الطباعة الصامتة الفورية.</li>
+      <li><b>قارئ الباركود (USB / Bluetooth):</b> يعمل فوراً بدون تعريفات — داخل الكاشير اضغط <code>F2</code> أو امسح الصنف مباشرة.</li>
+      <li><b>تثبيت IP الكمبيوتر:</b> من إعدادات الراوتر ابحث عن <b>DHCP Reservation</b> وثبّت عنوان كمبيوتر المحل حتى لا يتغير الرابط بعد إعادة تشغيل الراوتر.</li>
+      <li><b>التشغيل التلقائي:</b> فعّل «التشغيل التلقائي عند بدء تشغيل Windows» من صفحة <b>النظام</b> (<code>#system</code>).</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">7</span>حل أشهر المشاكل بسرعة</h2>
+    <table>
+      <thead><tr><th>المشكلة</th><th>الحل</th></tr></thead>
+      <tbody>
+        <tr><td>الرابط لا يفتح من الموبايل أو الجهاز الثاني</td><td>تأكد أنهما على نفس الواي فاي، ثم شغّل أداة جدار الحماية من أيقونة الساعة، وتأكد أن الشبكة مضبوطة <b>Private</b> وخيار <b>LAN</b> مفعّل في صفحة النظام.</td></tr>
+        <tr><td>تغيّر رابط الشبكة بعد إعادة تشغيل الراوتر</td><td>انسخ الرابط الجديد من صفحة <b>المزامنة</b> أو أيقونة الساعة، وثبّت الـ IP في الراوتر عبر <b>DHCP Reservation</b>.</td></tr>
+        <tr><td>الإعداد الأول لا يعمل من الموبايل</td><td>لأمان المحل، تعيين كلمة مرور المالك لأول مرة يتم من الكمبيوتر الرئيسي فقط، بعدها تدخل كل الأجهزة الأخرى بشكل طبيعي.</td></tr>
+        <tr><td>واجهة المندوب لا تفتح أو لا تزامن خارج المحل</td><td>الرابط المحلي <code>192.168.x.x</code> يعمل داخل واي فاي المحل فقط. للعمل والمزامنة من الشارع، استخدم الرابط السحابي (<b>HTTPS</b>) أو <b>Tailscale</b> / <b>Cloudflare Tunnel</b>؛ وحتى يعود الاتصال تُحفظ فواتير المندوب أوفلاين على جهازه.</td></tr>
+        <tr><td>الطابعة البلوتوث أو GPS لا يعملان على موبايل المندوب</td><td>افتح النظام عبر رابط <b>HTTPS</b> على متصفح Chrome وامنح إذن الموقع/البلوتوث، أو استخدم بديل <b>طباعة 58mm</b> وإرسال الفاتورة عبر <b>واتساب</b>.</td></tr>
+        <tr><td>البيع متوقف على موبايل المندوبة برسالة «موقع وهمي»</td><td>أوقفي أي تطبيق Fake GPS على الجهاز، ثم اضغطي <b>إعادة فحص الموقع</b> ليصل موقع حقيقي ويُعاد فتح البيع تلقائيًا.</td></tr>
+        <tr><td>ضياع أو تغيير موبايل مندوبة</td><td>من <b>المناديب والعهدة</b> (<code>/#reps</code>) اضغط <b>إلغاء الجهاز</b> فورًا لإيقاف دخوله، ثم اضغط <b>ربط موبايل (QR)</b> لربط الجهاز الجديد.</td></tr>
+        <tr><td>تشغيل المحل من خارج المكان (الإنترنت)</td><td>ارفع النظام على خادم سحابي (VPS) بدومين خاص وHTTPS تلقائي حسب دليل <code>deploy/VPS_SETUP.md</code>، أو استخدم <b>Tailscale</b> / <b>Cloudflare Tunnel</b>.</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section class="card">
+    <h2><span class="num">8</span>أدوات التسليم التجاري والفحص النهائي (قبل تسليم أي محل)</h2>
+    <ul>
+      <li><b>تثبيت محل واحد بضغطة زر:</b> شغّل <code>INSTALL-ONE-CLICK.bat</code> كمسؤول لتثبيت النظام وخدمة التشغيل التلقائي وفتح منفذ الشبكة الداخلية <code>3000</code>.</li>
+      <li><b>توليد ملف البيئة الإنتاجي الآمن:</b> شغّل <code>npm run init:env -- --mode shop --domain shop1.example.com</code> (أو <code>--mode saas</code>) لتوليد أسرار فريدة بصلاحيات <code>600</code>.</li>
+      <li><b>فحص الجاهزية وتمرين الاستعادة:</b> شغّل <code>npm run audit:golive</code> للتحقق من توفر حزمة الإصدارات وخطط التسليم وتمرين نسخ احتياطي واستعادة SQLite بدقة 100%.</li>
+      <li><b>الأنشطة والخطط الجاهزة (<code>docs/delivery-plans/</code>):</b> سوبر ماركت وبقالة وعطارة، مطاعم وكافيهات KDS، صيدليات، جملة ومناديب، وملابس وأحذية وإلكترونيات — ومعها <a href="/handover-kit">العقد وبطاقة التسليم القابلة للطباعة</a>.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>جميع الحقوق محفوظة © 2026 Bahaa Adam — Dukkan ERP v1.9.0</footer>
+<script src="/guide.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "dukkan-rep-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capacitor Android APK wrapper for Dukkan ERP Field Sales Reps app",
+  "scripts": {
+    "cap:add": "node scripts/patch-capacitor-tar.mjs && npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  },
+  "overrides": {
+    "glob": "^14.0.9",
+    "minimatch": "^11.0.28",
+    "tar": "^8.2.2"
+  }
+}

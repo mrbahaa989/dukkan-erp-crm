@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#059669">
+  <title>تتبع حالة الطلب — دكان ERP</title>
+  <meta name="description" content="تابع حالة طلبك خطوة بخطوة من لحظة الاستلام وحتى التوصيل عبر رابط التتبع الآمن.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_EG">
+  <meta property="og:title" content="تتبع حالة الطلب">
+  <meta property="og:description" content="شريط مراحل زمني حي لتتبع حالة طلبك لحظيًا.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="تتبع حالة الطلب">
+  <meta name="twitter:description" content="تابع حالة طلبك مباشرة وتواصل مع المتجر عبر واتساب.">
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/public-pages.css">
+  <script src="/saas-boot.js"></script>
+  <script src="/i18n.js"></script>
+</head>
+<body>
+  <div class="wrap-narrow">
+    <nav class="mini-nav">
+      <a class="mini-brand" href="/store">
+        <span class="mini-logo" id="navLogo">د</span>
+        <span id="navBrand">تتبع الطلب</span>
+      </a>
+      <div class="mini-links">
+        <a class="btn btn-outline btn-sm" href="/store" data-i18n="trackBackStore">العودة للمتجر</a>
+        <button class="btn btn-outline btn-sm lang-btn" id="langToggleBtn" type="button" data-i18n="langToggle" data-i18n-title="langToggleTitle">EN</button>
+      </div>
+    </nav>
+
+    <section class="card" id="lookupCard">
+      <h1 style="margin:0 0 6px;font-size:21px" data-i18n="trackTitle">تتبع حالة طلبك</h1>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:14px" data-i18n="trackLead">أدخل كود الطلب ورمز التتبع المرسل لك بعد تأكيد الطلب.</p>
+      <form id="lookupForm" style="display:grid;gap:10px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">
+          <div class="field">
+            <label for="codeInput" data-i18n="trackCodeLabel">كود الطلب</label>
+            <input class="input mono" id="codeInput" type="text" placeholder="DK-1A2B3C4D">
+          </div>
+          <div class="field">
+            <label for="tokenInput" data-i18n="trackTokenLabel">رمز التتبع</label>
+            <input class="input mono" id="tokenInput" type="text" required placeholder="رمز التتبع السري">
+          </div>
+        </div>
+        <button class="btn btn-primary" type="submit" data-i18n="trackSubmit">عرض حالة الطلب</button>
+      </form>
+      <div class="msg-inline" id="trackMsg" style="margin-top:12px"></div>
+    </section>
+
+    <section id="resultArea" style="display:none;margin-top:16px">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px">
+          <div>
+            <div style="font-size:13px;color:var(--muted)"><span data-i18n="trackOrderNo">طلب رقم</span> <strong class="num" id="ordNo">#—</strong></div>
+            <h2 style="margin:2px 0 0;font-size:22px" id="ordStatusLabel">—</h2>
+          </div>
+          <div style="text-align:end">
+            <div style="font-size:12px;color:var(--muted)" data-i18n="trackCodeLabel">كود الطلب</div>
+            <div class="mono" style="font-weight:700;font-size:15px" id="ordCode">—</div>
+          </div>
+        </div>
+
+        <div class="track-meta-row" id="ordMetaRow"></div>
+
+        <div id="cancelBanner" class="refund-banner" style="display:none;margin-top:12px" data-i18n="trackCancelled">تم إلغاء هذا الطلب.</div>
+
+        <div class="timeline" id="timeline"></div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">
+          <button class="btn btn-outline btn-sm" id="refreshBtn" type="button" data-i18n="trackRefresh">تحديث الحالة</button>
+          <button class="btn btn-outline btn-sm" id="copyTrackPageBtn" type="button" data-i18n="storeCopyTrack">نسخ رابط التتبع</button>
+          <a class="btn btn-soft btn-sm" id="waSupportLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none" data-i18n="trackWaSupport">تواصل عبر واتساب</a>
+        </div>
+        <div class="msg-inline ok" id="copyTrackMsg" style="margin-top:10px"></div>
+        <div class="auto-live-note" id="autoLiveNote"></div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h3 style="margin:0 0 10px;font-size:16.5px" data-i18n="trackDetails">تفاصيل الطلب</h3>
+        <table class="receipt-table">
+          <thead>
+            <tr>
+              <th data-i18n="trackItemCol">الصنف</th>
+              <th data-i18n="trackQtyCol">الكمية</th>
+              <th data-i18n="trackTotalCol">الإجمالي</th>
+            </tr>
+          </thead>
+          <tbody id="ordItems"></tbody>
+        </table>
+        <div class="sum-rows" id="ordSums" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h3 style="margin:0 0 6px;font-size:16.5px" data-i18n="trackHistory">سجل التحديثات</h3>
+        <div class="history-list" id="ordHistory"></div>
+      </div>
+    </section>
+
+    <footer class="page-foot">
+      <a href="/store" style="color:var(--a-dark);font-weight:600" data-i18n="trackBackStore">العودة للمتجر</a>
+    </footer>
+  </div>
+
+  <script src="/track.js"></script>
+</body>
+</html>

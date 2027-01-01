@@ -1,0 +1,153 @@
+name: Build Windows EXE Installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      require_signing:
+        description: Require Authenticode signing certificate secrets for release
+        type: boolean
+        required: false
+        default: false
+  workflow_call:
+    inputs:
+      require_signing:
+        description: Require Authenticode signing certificate secrets for release
+        type: boolean
+        required: false
+        default: false
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Check Windows signing secrets
+        id: signcheck
+        shell: pwsh
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          REQUIRE_SIGNING: ${{ inputs.require_signing }}
+        run: |
+          $hasCert = (-not [string]::IsNullOrWhiteSpace($env:WIN_CSC_LINK)) -and (-not [string]::IsNullOrWhiteSpace($env:WIN_CSC_KEY_PASSWORD))
+          if ($env:REQUIRE_SIGNING -eq "true" -and -not $hasCert) {
+            Write-Error "::error::WIN_CSC_LINK and WIN_CSC_KEY_PASSWORD secrets are required for signed Windows releases."
+            exit 1
+          }
+          if ($hasCert) {
+            Write-Host "Authenticode signing certificate detected; building signed installer."
+            "can_sign=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          } else {
+            Write-Warning "::warning::WIN_CSC_LINK / WIN_CSC_KEY_PASSWORD not configured; building unsigned Windows installer."
+            "can_sign=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          }
+
+      - name: Verify app dependencies, desktop syntax, and standalone build
+        run: |
+          npm ci --no-audit --no-fund
+          node --check desktop/main.cjs
+          node --check desktop/preload.cjs
+          npm run build
+
+      - name: Install desktop packaging dependencies
+        working-directory: desktop
+        run: |
+          npm ci --no-audit --no-fund
+          npm audit --audit-level=high
+
+      - name: Generate Windows ICO icon and download SHA-256 verified Node 22 sidecar
+        working-directory: desktop
+        run: |
+          npm run make-ico
+          npm run fetch-node
+
+      - name: Smoke-test bundled Node 22 sidecar without node_modules
+        shell: pwsh
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP "dukkan-sidecar-smoke"
+          if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+          New-Item -ItemType Directory -Path "$stage\data" -Force | Out-Null
+          Copy-Item server.js, package.json, firebase-applet-config.json $stage -Force
+          Copy-Item src, public "$stage\" -Recurse -Force
+          $nodeBin = Resolve-Path "desktop/resources/node/node.exe"
+          $env:HOST = "127.0.0.1"
+          $env:PORT = "3199"
+          $env:DATA_DIR = "$stage\data"
+          $env:SAAS_MODE = "false"
+          $proc = Start-Process -FilePath $nodeBin -ArgumentList "server.js" -WorkingDirectory $stage -PassThru -WindowStyle Hidden
+          try {
+            $ok = $false
+            for ($i = 0; $i -lt 30; $i++) {
+              try {
+                $r = Invoke-RestMethod -Uri "http://127.0.0.1:3199/health" -TimeoutSec 2
+                if ($r.ok -eq $true) { $ok = $true; break }
+              } catch { Start-Sleep -Milliseconds 500 }
+            }
+            if (-not $ok) { throw "Bundled Node 22 sidecar failed /health check without node_modules!" }
+            Write-Host "Sidecar smoke test passed!"
+          } finally {
+            if ($proc -and -not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+            Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: Build signed NSIS Windows installer (.exe)
+        if: steps.signcheck.outputs.can_sign == 'true'
+        working-directory: desktop
+        env:
+          CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --win nsis --x64 --publish never
+
+      - name: Build unsigned NSIS Windows installer (.exe)
+        if: steps.signcheck.outputs.can_sign != 'true'
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --win nsis --x64 --publish never
+
+      - name: Verify Authenticode signature & generate SHA-256 checksum
+        shell: pwsh
+        env:
+          CAN_SIGN: ${{ steps.signcheck.outputs.can_sign }}
+          REQUIRE_SIGNING: ${{ inputs.require_signing }}
+        run: |
+          $exe = Get-ChildItem "desktop/dist/DukkanERP-Setup-*.exe" | Select-Object -First 1
+          if (-not $exe) { throw "No installer EXE found in desktop/dist." }
+          if ($env:CAN_SIGN -eq "true") {
+            $sig = Get-AuthenticodeSignature -FilePath $exe.FullName
+            Write-Host "Authenticode status: $($sig.Status) - $($sig.StatusMessage)"
+            if ($sig.Status -ne "Valid") {
+              Write-Error "::error::Windows installer Authenticode signature is not Valid ($($sig.Status))."
+              exit 1
+            }
+          }
+          $hash = (Get-FileHash -Path $exe.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $($exe.Name)" | Out-File -FilePath "desktop/dist/SHA256SUMS-windows.txt" -Encoding ascii
+          Get-Content "desktop/dist/SHA256SUMS-windows.txt"
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DukkanERP-Windows-Installer
+          path: |
+            desktop/dist/DukkanERP-Setup-*.exe
+            desktop/dist/SHA256SUMS-windows.txt
+          if-no-files-found: error
+          retention-days: 30

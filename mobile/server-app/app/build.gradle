@@ -1,0 +1,38 @@
+plugins { id 'com.android.application' }
+
+def buildNumber = (System.getenv('APP_VERSION_CODE') ?: '1') as Integer
+def serverAssets = "$buildDir/server-assets"
+
+android {
+    namespace 'com.dukkan.server'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.dukkan.server'
+        minSdk 24
+        targetSdk 34
+        versionCode buildNumber
+        versionName "1.0.$buildNumber"
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+        externalNativeBuild { cmake { arguments '-DANDROID_STL=c++_shared' } }
+    }
+    externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt' } }
+    // libnode can be picked up twice (jniLibs and the CMake import).
+    packagingOptions {
+        jniLibs {
+            pickFirsts += ['**/libnode.so']
+            useLegacyPackaging = true
+        }
+    }
+    sourceSets.main {
+        jniLibs.srcDirs = ['../libnode/bin']
+        assets.srcDirs = [serverAssets]
+    }
+}
+
+// The server is the project itself, packed into the APK.
+tasks.register('packServer', Sync) {
+    into "$serverAssets/dukkan"
+    from('../../..') { include 'server.js', 'package.json', 'firebase-applet-config.json', 'src/**', 'public/**' }
+    from 'src/main/js'
+}
+preBuild.dependsOn 'packServer'

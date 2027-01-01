@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#059669">
+  <title>عقد الاشتراك وبطاقة التسليم — Dukkan ERP</title>
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --surface: #ffffff;
+      --ink: #132220;
+      --muted: #526663;
+      --line: #d4dfdc;
+      --accent: #059669;
+      --accent-dark: #047857;
+      --accent-soft: #ecfdf5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      font: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 9px 16px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .sheet {
+      width: min(860px, calc(100% - 24px));
+      margin: 18px auto 36px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 12px 30px -20px rgba(19, 34, 32, 0.25);
+    }
+    .brand-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+    .brand-head h1 { margin: 0; font-size: 22px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+    label.f { display: grid; gap: 4px; font-size: 13px; font-weight: 700; color: var(--ink); }
+    input, select, textarea {
+      font: inherit;
+      font-weight: 500;
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; direction: ltr; unicode-bidi: isolate; }
+    h2 { font-size: 16.5px; margin: 20px 0 8px; color: var(--accent-dark); }
+    ol.terms { margin: 0; padding-inline-start: 20px; font-size: 13.5px; display: grid; gap: 6px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    th, td { border: 1px solid var(--line); padding: 8px; text-align: start; }
+    th { background: var(--accent-soft); color: var(--accent-dark); }
+    .sigs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 26px; }
+    .sig-box { border-top: 1px dashed var(--ink); padding-top: 8px; font-size: 13.5px; font-weight: 700; }
+    .checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 13px; margin-top: 10px; }
+    .checks label { display: flex; align-items: flex-start; gap: 8px; font-weight: 500; }
+    .checks input[type="checkbox"] { width: auto; margin-top: 4px; }
+    .note-box {
+      margin-top: 12px;
+      background: var(--accent-soft);
+      border: 1px solid #a7f3d0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+    .page-break { page-break-before: always; break-before: page; margin-top: 28px; padding-top: 18px; border-top: 2px dashed var(--line); }
+    @media (max-width: 640px) {
+      .sheet { padding: 18px 14px; }
+      .grid2, .grid3, .sigs, .checks { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none !important; }
+      .sheet { width: 100%; margin: 0; border: 0; border-radius: 0; box-shadow: none; padding: 8mm; }
+      input, select, textarea { border: 0; border-bottom: 1px solid #999; border-radius: 0; padding: 4px 2px; background: transparent; }
+      .page-break { border-top: 0; padding-top: 0; }
+    }
+  </style>
+  <script src="/i18n.js?v=1"></script>
+  <script src="/i18n-pages.js?v=1"></script>
+</head>
+<body>
+  <header class="toolbar">
+    <div>
+      <strong>حزمة التعاقد والتسليم — Dukkan ERP</strong>
+      <div class="muted">املا البيانات واضغط طباعة أو حفظ كـ PDF لتسليم نسختين</div>
+    </div>
+    <div class="toolbar-actions">
+      <a class="btn" href="/#owner">لوحة المالك</a>
+      <a class="btn" href="/guide">دليل التثبيت</a>
+      <a class="btn" href="/">النظام</a>
+      <button class="btn" id="langToggleBtn" type="button" data-i18n="langToggle" data-i18n-title="langToggleTitle">EN</button>
+      <button class="btn primary" type="button" id="printKitBtn">طباعة / حفظ PDF</button>
+    </div>
+  </header>
+
+  <main class="sheet">
+    <div class="brand-head">
+      <div>
+        <h1>عقد اشتراك وتشغيل نظام دكان ERP</h1>
+        <div class="muted">نسخة قابلة للطباعة لجميع الأنشطة والفروع · يُنصح بمراجعة الصيغة مع محامٍ للعقود الكبيرة</div>
+      </div>
+      <div class="mono" style="font-weight:800;color:#059669">DUKKAN ERP v1.9</div>
+    </div>
+
+    <div class="grid2">
+      <label class="f">اسم المورّد (الطرف الأول)<input id="vendorName" placeholder="اكتب اسمك أو اسم شركتك"></label>
+      <label class="f">هاتف الدعم والمبيعات<input id="vendorPhone" class="mono" placeholder="01000000000"></label>
+      <label class="f">اسم المحل / العميل (الطرف الثاني)<input id="shopName" placeholder="سوبر ماركت النور"></label>
+      <label class="f">اسم المسؤول / الهاتف<input id="ownerContact" placeholder="الاسم + رقم الموبايل"></label>
+    </div>
+
+    <div class="grid3">
+      <label class="f">نوع النشاط
+        <select id="activity">
+          <option value="supermarket">سوبر ماركت / بقالة / عطارة بميزان</option>
+          <option value="restaurant">مطعم / كافيه / مطبخ KDS</option>
+          <option value="pharmacy">صيدلية / مخزن أدوية</option>
+          <option value="wholesale">تجارة جملة وتوزيع ومناديب</option>
+          <option value="retail">ملابس وأحذية / إلكترونيات</option>
+        </select>
+      </label>
+      <label class="f">نمط التشغيل
+        <select id="deployMode">
+          <option value="single">محل واحد (كمبيوتر ويندوز)</option>
+          <option value="lan">شبكة داخلية (LAN) وأكثر من كاشير</option>
+          <option value="cloud">سلاسل فروع سحابية / VPS</option>
+        </select>
+      </label>
+      <label class="f">تاريخ العقد
+        <input id="contractDate" type="date">
+      </label>
+    </div>
+
+    <div class="grid3">
+      <label class="f">الباقة
+        <select id="planSelect">
+          <option value="starter_m">البداية الذكية — 750 ج / شهر</option>
+          <option value="starter_y">البداية الذكية — 7,500 ج / سنة</option>
+          <option value="scale_m">النمو والسلاسل — 2,900 ج / شهر</option>
+          <option value="scale_y">النمو والسلاسل — 29,000 ج / سنة</option>
+          <option value="ent_m">المؤسسات — 7,900 ج / شهر</option>
+          <option value="ent_y">المؤسسات — 79,000 ج / سنة</option>
+        </select>
+      </label>
+      <label class="f">المبلغ المتفق عليه (ج.م)<input id="agreedPrice" class="mono" value="750"></label>
+      <label class="f">تاريخ التجديد القادم<input id="renewDate" type="date"></label>
+    </div>
+
+    <h2>بنود الاتفاق الأساسية</h2>
+    <ol class="terms">
+      <li><strong>نطاق الخدمة:</strong> يشمل الاشتراك تشغيل نظام دكان ERP وفق الباقة المختارة، التركيب والتدريب المبدئي، وتحديثات الأمان طوال مدة الاشتراك الساري.</li>
+      <li><strong>حالة انتهاء الاشتراك:</strong> عند انتهاء المدة دون تجديد، يتحول النظام تلقائيًا لوضع «قراءة فقط» (عرض وتنزيل البيانات والتقارير متاح، ويتوقف إصدار فواتير جديدة) حتى التجديد.</li>
+      <li><strong>ملكية البيانات والخصوصية:</strong> كافة بيانات الأصناف والمبيعات والعملاء ملك خالص للعميل. في حال ربط المتابعة عن بُعد (HQ)، تُرسل فقط بيانات تشغيل فنية (الحالة، الإصدار، كود المحل، تاريخ آخر نسخة احتياطية، عدد الفواتير اليومي) ولا تُرسل أسماء زبائن أو تفاصيل فواتيرهم.</li>
+      <li><strong>النسخ الاحتياطي والأجهزة:</strong> يلتزم العميل بالحفاظ على سلامة الكهرباء والأجهزة والشبكة وحفظ نسخة احتياطية خارج الجهاز الرئيسي بانتظام.</li>
+      <li><strong>الفاتورة الإلكترونية (إن طُلبت):</strong> يتم التفعيل مع مصلحة الضرائب المصرية بعد استلام بيانات الاعتماد وشهادة الختم الإلكتروني الرسمية الخاصة بالعميل.</li>
+      <li><strong>حدود المسؤولية:</strong> لا يتحمل المورّد أي خسائر ناتجة عن انقطاع الكهرباء أو الإنترنت أو تلف الأجهزة أو سوء استخدام كلمات السر، والحد الأقصى للمسؤولية لا يتجاوز قيمة آخر فترة اشتراك مدفوعة.</li>
+    </ol>
+
+    <div class="sigs">
+      <div class="sig-box">توقيع الطرف الأول (المورّد)</div>
+      <div class="sig-box">توقيع الطرف الثاني (العميل)</div>
+    </div>
+
+    <section class="page-break">
+      <div class="brand-head">
+        <div>
+          <h1>بطاقة تسليم العميل ومحضر قبول الفروع</h1>
+          <div class="muted">تُسلَّم لصاحب المحل فقط — لا تكتب فيها أي مفاتيح سرية خاصة بالمورّد</div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <label class="f">كود النسخة الرئيسي (storeCode)<input class="mono" placeholder="STR-XXXXXX"></label>
+        <label class="f">رابط الجهاز الرئيسي / السحابي<input class="mono" value="http://localhost:3000"></label>
+        <label class="f">رابط الشبكة الداخلية (LAN)<input class="mono" placeholder="http://192.168.1.50:3000"></label>
+        <label class="f">مكان النسخة الاحتياطية<input class="mono" value="C:\ProgramData\DukkanERP\data"></label>
+      </div>
+
+      <h2>جدول الأجهزة والفروع المسلّمة</h2>
+      <table>
+        <thead><tr><th>#</th><th>الفرع / الجهاز</th><th>الدور</th><th>الرابط / الملاحظة</th><th>تم الاختبار؟</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><input placeholder="الفرع الرئيسي"></td><td>سيرفر + كاشير</td><td><input class="mono" placeholder="localhost:3000"></td><td>☐ نعم</td></tr>
+          <tr><td>2</td><td><input placeholder="كاشير / تابلت 2"></td><td>بيع / مطبخ KDS</td><td><input class="mono" placeholder="LAN / PWA"></td><td>☐ نعم</td></tr>
+          <tr><td>3</td><td><input placeholder="فرع / مندوب"></td><td><input placeholder="فرع / APK"></td><td><input placeholder="QR pairing"></td><td>☐ نعم</td></tr>
+        </tbody>
+      </table>
+
+      <h2>قائمة الفحص السريعة قبل المغادرة</h2>
+      <div class="checks" id="activityChecks"></div>
+      <div class="note-box" id="activityTip"></div>
+
+      <div class="sigs">
+        <div class="sig-box">اسم وتوقيع المستلم</div>
+        <div class="sig-box">التاريخ والاعتماد</div>
+      </div>
+    </section>
+  </main>
+  <script src="/handover-kit.js"></script>
+</body>
+</html>

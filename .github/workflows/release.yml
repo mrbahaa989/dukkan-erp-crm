@@ -1,0 +1,52 @@
+# One button: Actions -> "Release everything" -> Run workflow.
+# Tests the project, builds the Windows installer and both Android apps, and publishes them with SHA-256 checksums.
+name: Release everything
+
+on:
+  workflow_dispatch:
+    inputs:
+      require_signing:
+        description: Require signed Windows EXE and Android APKs (recommended for production releases)
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  windows:
+    needs: verify
+    uses: ./.github/workflows/build-windows-exe.yml
+    with:
+      require_signing: ${{ inputs.require_signing }}
+    secrets: inherit
+
+  android:
+    needs: verify
+    uses: ./.github/workflows/build-rep-apk.yml
+    with:
+      require_signing: ${{ inputs.require_signing }}
+    secrets: inherit
+
+  publish:
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: release-${{ github.run_number }}
+          name: دكان ERP - إصدار ${{ github.run_number }}
+          generate_release_notes: true
+          files: |
+            out/**/*.exe
+            out/**/*.apk
+            out/**/SHA256SUMS-*.txt
+          fail_on_unmatched_files: true

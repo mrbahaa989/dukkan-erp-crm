@@ -1,0 +1,24 @@
+node_modules/
+build/
+dist/
+coverage/
+test-results/
+playwright-report/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Sensitive data, local backups & signing keys (NEVER commit)
+data/
+backups-export/
+owner-secrets/
+*.p12
+*.jks
+*.keystore
+*.pfx
+*.pem
+*.key
+!docs/**/*.pem
+desktop/resources/node/
+desktop/dist/

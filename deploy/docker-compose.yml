@@ -1,0 +1,40 @@
+services:
+  dukkan:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: dukkan-erp
+    restart: unless-stopped
+    env_file:
+      - .env.vps
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - TRUST_PROXY=true
+    volumes:
+      - dukkan_data:/app/data
+      - dukkan_backups:/app/backups
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: dukkan-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - dukkan
+
+volumes:
+  dukkan_data:
+  dukkan_backups:
+  caddy_data:
+  caddy_config:

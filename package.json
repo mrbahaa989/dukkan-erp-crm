@@ -1,0 +1,44 @@
+{
+  "name": "dukkan-erp",
+  "private": true,
+  "license": "UNLICENSED",
+  "version": "1.9.0",
+  "type": "module",
+  "scripts": {
+    "dev": "PORT=3000 ALLOW_IFRAME=1 COOKIE_SAMESITE=none TRUST_PROXY=true node server.js",
+    "build": "tsc -p tsconfig.json",
+    "start": "node server.js",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.js.json --noEmit",
+    "typecheck:strict": "tsc -p tsconfig.strict.json --noEmit",
+    "format": "prettier --write src/app.js src/app-bootstrap.js src/app-static.js src/app-webhooks.js src/app-auth-routes.js src/store.js src/system-telemetry.js src/logger.js src/pg-reconcile.js src/pg-routes.js src/crm-growth.js src/crm-growth-routes.js test/store-perf.test.js test/crm-growth.test.js test/observability-and-pg.test.js",
+    "format:check": "prettier --check src/app.js src/app-bootstrap.js src/app-static.js src/app-webhooks.js src/app-auth-routes.js src/store.js src/system-telemetry.js src/logger.js src/pg-reconcile.js src/pg-routes.js src/crm-growth.js src/crm-growth-routes.js test/store-perf.test.js test/crm-growth.test.js test/observability-and-pg.test.js",
+    "lint": "tsc --noEmit && tsc -p tsconfig.js.json --noEmit && tsc -p tsconfig.strict.json --noEmit && eslint .",
+    "lint:js": "eslint .",
+    "test": "node --test test/*.test.js",
+    "test:e2e": "node scripts/run-e2e.mjs",
+    "check:integrations": "node scripts/check-integrations.mjs",
+    "check:signing": "node scripts/prepare-signing.mjs",
+    "preflight:production": "node scripts/production-preflight.mjs",
+    "init:env": "node scripts/init-production-env.mjs",
+    "audit:golive": "node scripts/go-live-audit.mjs",
+    "audit:customer": "node scripts/customer-handoff.mjs",
+    "audit:full": "node scripts/full-approval.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^2.4.0",
+    "dotenv": "^18.0.10",
+    "drizzle-orm": "^0.45.4",
+    "firebase-admin": "^14.7.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.14.0",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.0.2"
+  }
+}

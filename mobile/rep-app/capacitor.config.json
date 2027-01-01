@@ -1,0 +1,10 @@
+{
+  "appId": "com.dukkan.rep",
+  "appName": "تطبيق المندوبات",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

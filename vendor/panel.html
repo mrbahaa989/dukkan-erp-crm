@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة المورّد</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0 auto;max-width:720px;padding:16px;background:#f6f7f9;color:#1c2430}
+  [hidden]{display:none!important}
+  input,select,button{font:inherit;padding:9px 12px;border:1px solid #c9d0da;border-radius:8px}
+  button{background:#14532d;color:#fff;border:0}
+  .card{background:#fff;border-radius:12px;padding:12px;margin:10px 0;border-inline-start:6px solid #9aa3af}
+  .on{border-color:#16a34a}.off{border-color:#dc2626}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  code{display:block;word-break:break-all;background:#eef;padding:8px;direction:ltr}
+</style>
+<h2>محلاتي</h2>
+<form id="login" class="row"><input type="password" name="password" placeholder="كلمة السر" required><button>دخول</button></form>
+<div id="app" hidden>
+  <form id="add" class="row"><input name="name" placeholder="اسم المحل الجديد" required>
+    <select name="plan"><option value="">تجربة 30 يوم</option><option value="monthly">شهري</option><option value="yearly">سنوي</option><option value="lifetime">مدى الحياة</option></select>
+    <button>إضافة</button></form>
+  <p id="token"></p>
+  <div id="list"></div>
+</div>
+<script>
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+  const call = async (url, body) => {
+    const r = await fetch(url, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    return d;
+  };
+  const date = (s) => (s ? new Date(s).toLocaleString('ar-EG') : '—');
+  async function load() {
+    const { shops } = await call('/shops');
+    $('#login').hidden = true; $('#app').hidden = false;
+    $('#list').replaceChildren(...shops.map((s) => {
+      const online = s.lastSeen && Date.now() - Date.parse(s.lastSeen) < 25 * 60000;
+      const card = el('div', '', 'card ' + (online ? 'on' : 'off'));
+      const r = s.report || {};
+      card.append(el('b', s.name + (online ? ' — شغال' : ' — مش متصل')),
+        el('div', 'آخر اتصال: ' + date(s.lastSeen) + (r.version ? ' | نسخة ' + r.version : '')),
+        el('div', 'آخر نسخة احتياطية: ' + date(r.lastBackupAt)),
+        el('div', 'الاشتراك: ' + (s.stopped ? 'موقوف' : s.plan === 'lifetime' ? 'مدى الحياة' : s.plan ? 'لحد ' + new Date(s.expires).toLocaleDateString('ar-EG') : 'تجربة')));
+      if (r.stats) card.append(el('div', 'فواتير آخر 24 ساعة: ' + r.stats.sales24h + ' | مندوبين: ' + r.stats.reps));
+      if (s.copyWarning) card.append(el('div', '⚠️ الرمز اتستخدم من جهاز تاني: ' + date(s.copyWarning)));
+      const row = el('div', '', 'row');
+      const act = (label, action, body) => { const b = el('button', label); b.onclick = async () => { if (!confirm(label + ' — ' + s.name + '؟')) return; await call('/shops/' + s.id + '/' + action, body || {}).catch((e) => alert(e.message)); load(); }; row.append(b); };
+      act('تجديد شهر', 'renew', { plan: 'monthly' });
+      act('تجديد سنة', 'renew', { plan: 'yearly' });
+      act('مدى الحياة', 'renew', { plan: 'lifetime' });
+      if (s.stopped) act('تشغيل', 'resume'); else act('إيقاف', 'stop');
+      card.append(row);
+      return card;
+    }));
+  }
+  $('#login').onsubmit = async (e) => { e.preventDefault(); await call('/login', { password: e.target.password.value }).then(load).catch((x) => alert(x.message)); };
+  $('#add').onsubmit = async (e) => {
+    e.preventDefault();
+    const { token } = await call('/shops', { name: e.target.name.value, plan: e.target.plan.value }).catch((x) => (alert(x.message), {}));
+    if (!token) return;
+    const code = el('code', 'FLEET_URL=' + location.origin + '\nFLEET_TOKEN=' + token);
+    code.style.whiteSpace = 'pre-wrap';
+    $('#token').replaceChildren(el('b', 'انسخ السطرين دول في إعدادات المحل (مش هيظهروا تاني):'), code);
+    e.target.reset(); load();
+  };
+  load().catch(() => {});
+  setInterval(() => { if (!$('#app').hidden) load().catch(() => {}); }, 60000);
+</script>
+</html>

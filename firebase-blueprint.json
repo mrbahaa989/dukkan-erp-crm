@@ -1,0 +1,144 @@
+{
+  "entities": {
+    "StoreSnapshot": {
+      "title": "StoreSnapshot",
+      "description": "Compact cloud snapshot metadata and summary KPIs for a merchant store.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "businessType": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "currency": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "productsCount": { "type": "integer" },
+        "salesCount": { "type": "integer" },
+        "customersCount": { "type": "integer" },
+        "todayRevenue": { "type": "number" },
+        "monthRevenue": { "type": "number" },
+        "monthProfit": { "type": "number" },
+        "inventoryValue": { "type": "number" },
+        "avgRating": { "type": "number" },
+        "ratingsCount": { "type": "integer" },
+        "version": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "businessName", "businessType", "currency", "productsCount", "salesCount", "customersCount", "version", "createdAt", "updatedAt"]
+    },
+    "SyncedProduct": {
+      "title": "SyncedProduct",
+      "description": "Catalog product mirrored for multi-device backup and remote visibility.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 60 },
+        "unit": { "type": "string", "maxLength": 40 },
+        "price": { "type": "number" },
+        "cost": { "type": "number" },
+        "stock": { "type": "number" },
+        "minStock": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "productId", "name", "price", "stock", "active", "createdAt", "updatedAt"]
+    },
+    "SyncedSale": {
+      "title": "SyncedSale",
+      "description": "Compact invoice summary synced for cross-device visibility and disaster recovery.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "saleId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "no": { "type": "integer" },
+        "customer": { "type": "string", "maxLength": 120 },
+        "method": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "itemsCount": { "type": "integer" },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "tax": { "type": "number" },
+        "total": { "type": "number" },
+        "refunded": { "type": "boolean" },
+        "issuedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "saleId", "no", "method", "itemsCount", "subtotal", "discount", "tax", "total", "refunded", "createdAt", "updatedAt"]
+    },
+    "SyncedParty": {
+      "title": "SyncedParty",
+      "description": "Customer or supplier account summary synced across devices.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "partyId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["customer", "supplier"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "balance": { "type": "number" },
+        "points": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "partyId", "type", "name", "balance", "points", "createdAt", "updatedAt"]
+    },
+    "SyncedExpense": {
+      "title": "SyncedExpense",
+      "description": "Operating expense entry mirrored for cloud reporting and recovery.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "expenseId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "note": { "type": "string", "maxLength": 200 },
+        "method": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "amount": { "type": "number" },
+        "expenseDate": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "expenseId", "category", "method", "amount", "createdAt", "updatedAt"]
+    },
+    "CloudBackupRecord": {
+      "title": "CloudBackupRecord",
+      "description": "Compact cloud backup manifest created on explicit owner sync.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "summaryNote": { "type": "string", "maxLength": 300 },
+        "productsCount": { "type": "integer" },
+        "salesCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "label", "productsCount", "salesCount", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/stores/{storeId}": {
+      "schema": { "$ref": "#/entities/StoreSnapshot" },
+      "description": "Owner-isolated store summary snapshots synced from local SQLite."
+    },
+    "/stores/{storeId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/SyncedProduct" },
+      "description": "Owner-isolated synced product catalog entries."
+    },
+    "/stores/{storeId}/sales/{saleId}": {
+      "schema": { "$ref": "#/entities/SyncedSale" },
+      "description": "Owner-isolated synced sales invoice summaries."
+    },
+    "/stores/{storeId}/parties/{partyId}": {
+      "schema": { "$ref": "#/entities/SyncedParty" },
+      "description": "Owner-isolated synced customers and suppliers."
+    },
+    "/stores/{storeId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/SyncedExpense" },
+      "description": "Owner-isolated synced operating expenses."
+    },
+    "/stores/{storeId}/backups/{backupId}": {
+      "schema": { "$ref": "#/entities/CloudBackupRecord" },
+      "description": "Owner-isolated cloud backup manifests."
+    }
+  }
+}

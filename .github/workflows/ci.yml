@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  workflow_call:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies (lockfile)
+        run: npm ci --no-audit --no-fund
+
+      - name: Audit locked dependencies
+        run: npm audit --audit-level=high
+
+      - name: Typecheck (including strict), ESLint & format check
+        run: npm run lint && npm run format:check
+
+      - name: Verify backup, restore & signing scripts syntax
+        run: |
+          bash -n deploy/backup-offsite.sh
+          node --check scripts/restore-backup.mjs
+          node --check scripts/scheduled-backup.mjs
+          node --check scripts/prepare-signing.mjs
+          node scripts/prepare-signing.mjs --ci-check
+
+      - name: Generate Windows desktop icon asset
+        run: node desktop/scripts/make-ico.mjs
+
+      - name: Run unit, integration, stress & E2E flow tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  e2e-browser:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies (lockfile)
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Playwright Chromium browser (CI only)
+        run: npx playwright install --with-deps chromium
+
+      - name: Start server and run all browser E2E specs
+        env:
+          PORT: '3000'
+          HOST: '127.0.0.1'
+          DATA_DIR: /tmp/dukkan-pw-data
+          TRUST_PROXY: 'false'
+          E2E_BASE_URL: http://127.0.0.1:3000
+          E2E_OWNER_PASS: Playwright-CI-Strong-2026
+        run: npm run test:e2e
+
+      - name: Upload Playwright artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failure-artifacts
+          path: |
+            test-results/
+            playwright-report/
+            /tmp/dukkan-server.log
+          retention-days: 7

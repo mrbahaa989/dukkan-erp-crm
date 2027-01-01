@@ -1,0 +1,136 @@
+name: Build Android APKs
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      require_signing:
+        description: Require signed APKs for a release build
+        type: boolean
+        required: false
+        default: false
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      APP_VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Require release signing secrets
+        if: ${{ inputs.require_signing }}
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASS" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD are required for Android release builds."
+            exit 1
+          fi
+
+      # Both apps are signed with the private release key kept in repository secrets.
+      - name: Rep app
+        working-directory: mobile/rep-app
+        run: |
+          npm ci --no-audit --no-fund
+          npm audit --audit-level=high
+          node scripts/bundle-web.mjs
+          npm run cap:add
+          mkdir -p android/app/src/main/java/com/dukkan/rep
+          cp android-plugin/*.java android/app/src/main/java/com/dukkan/rep/
+          node scripts/patch-android.mjs
+          npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew assembleRelease --stacktrace
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/rep-unsigned.apk"
+
+      - name: Owner server app
+        working-directory: mobile/server-app
+        run: |
+          curl -fsSL -o libnode.zip https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip
+          unzip -q libnode.zip -d libnode
+          gradle assembleRelease --stacktrace
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/server-unsigned.apk"
+
+      # Ordinary CI builds unsigned APKs; the release workflow requires signing secrets.
+      - name: Sign the APKs & generate SHA-256 checksums
+        id: sign
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASS" ]; then
+            if [ "${{ inputs.require_signing }}" = "true" ]; then
+              echo "::error::ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD are required for Android release builds."
+              exit 1
+            fi
+            echo "::warning::APKs compiled without signing; configure ANDROID_KEYSTORE_BASE64 & ANDROID_KEYSTORE_PASSWORD to publish signed release APKs."
+            cp "$RUNNER_TEMP/rep-unsigned.apk" "dukkan-rep-unsigned.apk"
+            cp "$RUNNER_TEMP/server-unsigned.apk" "dukkan-server-unsigned.apk"
+            sha256sum dukkan-rep-unsigned.apk dukkan-server-unsigned.apk > SHA256SUMS-android.txt
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          ALIAS="${KEYSTORE_ALIAS:-dukkan}"
+          printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/release.p12"
+          if [ ! -s "$RUNNER_TEMP/release.p12" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is invalid or empty after decoding."
+            exit 1
+          fi
+          if ! keytool -list -keystore "$RUNNER_TEMP/release.p12" -storepass "$KEYSTORE_PASS" -alias "$ALIAS" >/dev/null 2>&1; then
+            echo "::error::The Android keystore password or alias is invalid."
+            exit 1
+          fi
+          TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          for app in rep server; do
+            "$TOOLS/zipalign" -f -p 4 "$RUNNER_TEMP/$app-unsigned.apk" "$RUNNER_TEMP/$app-aligned.apk"
+            "$TOOLS/apksigner" sign --ks "$RUNNER_TEMP/release.p12" --ks-key-alias "$ALIAS" --ks-pass env:KEYSTORE_PASS \
+              --out "dukkan-$app.apk" "$RUNNER_TEMP/$app-aligned.apk"
+            "$TOOLS/apksigner" verify "dukkan-$app.apk"
+          done
+          rm -f "$RUNNER_TEMP/release.p12"
+          sha256sum dukkan-rep.apk dukkan-server.apk > SHA256SUMS-android.txt
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload signed APK artifact
+        uses: actions/upload-artifact@v4
+        if: steps.sign.outputs.signed == 'true'
+        with:
+          name: dukkan-apks
+          path: |
+            dukkan-server.apk
+            dukkan-rep.apk
+            SHA256SUMS-android.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload unsigned test APKs (non-release only)
+        uses: actions/upload-artifact@v4
+        if: steps.sign.outputs.signed == 'false' && github.event_name == 'workflow_dispatch'
+        with:
+          name: dukkan-apks-unsigned-test
+          path: |
+            dukkan-server-unsigned.apk
+            dukkan-rep-unsigned.apk
+            SHA256SUMS-android.txt
+          retention-days: 7

@@ -1,0 +1,285 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedInVerified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(storeId) {
+      return isSignedInVerified() && request.auth.uid == storeId;
+    }
+
+    function isValidStoreSnapshot(data, storeId) {
+      return data.keys().hasAll([
+        'ownerId', 'businessName', 'businessType', 'currency',
+        'productsCount', 'salesCount', 'customersCount', 'version',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'businessName', 'businessType', 'currency',
+        'productsCount', 'salesCount', 'customersCount', 'todayRevenue',
+        'monthRevenue', 'monthProfit', 'inventoryValue', 'avgRating',
+        'ratingsCount', 'version', 'createdAt', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == storeId
+      && data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 120
+      && data.businessType is string && data.businessType.size() >= 1 && data.businessType.size() <= 40
+      && data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 20
+      && data.productsCount is int && data.productsCount >= 0
+      && data.salesCount is int && data.salesCount >= 0
+      && data.customersCount is int && data.customersCount >= 0
+      && data.version is string && data.version.size() >= 1 && data.version.size() <= 24
+      && (!('todayRevenue' in data) || data.todayRevenue is number)
+      && (!('monthRevenue' in data) || data.monthRevenue is number)
+      && (!('monthProfit' in data) || data.monthProfit is number)
+      && (!('inventoryValue' in data) || data.inventoryValue is number)
+      && (!('avgRating' in data) || (data.avgRating is number && data.avgRating >= 0 && data.avgRating <= 5))
+      && (!('ratingsCount' in data) || (data.ratingsCount is int && data.ratingsCount >= 0))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSyncedProduct(data, storeId, productId) {
+      return data.keys().hasAll([
+        'ownerId', 'productId', 'name', 'price', 'stock', 'active', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'productId', 'name', 'category', 'unit', 'price', 'cost',
+        'stock', 'minStock', 'active', 'createdAt', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == storeId
+      && data.productId is string && data.productId == productId && isValidId(data.productId)
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+      && (!('category' in data) || (data.category is string && data.category.size() <= 60))
+      && (!('unit' in data) || (data.unit is string && data.unit.size() <= 40))
+      && data.price is number && data.price >= 0
+      && (!('cost' in data) || (data.cost is number && data.cost >= 0))
+      && data.stock is number
+      && (!('minStock' in data) || (data.minStock is number && data.minStock >= 0))
+      && data.active is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSyncedSale(data, storeId, saleId) {
+      return data.keys().hasAll([
+        'ownerId', 'saleId', 'no', 'method', 'itemsCount',
+        'subtotal', 'discount', 'tax', 'total', 'refunded', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'saleId', 'no', 'customer', 'method', 'itemsCount',
+        'subtotal', 'discount', 'tax', 'total', 'refunded', 'issuedAt', 'createdAt', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == storeId
+      && data.saleId is string && data.saleId == saleId && isValidId(data.saleId)
+      && data.no is int && data.no >= 0
+      && (!('customer' in data) || (data.customer is string && data.customer.size() <= 120))
+      && data.method is string && data.method.size() >= 1 && data.method.size() <= 24
+      && data.itemsCount is int && data.itemsCount >= 0
+      && data.subtotal is number && data.subtotal >= 0
+      && data.discount is number && data.discount >= 0
+      && data.tax is number && data.tax >= 0
+      && data.total is number && data.total >= 0
+      && data.refunded is bool
+      && (!('issuedAt' in data) || (data.issuedAt is string && data.issuedAt.size() <= 40))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSyncedParty(data, storeId, partyId) {
+      return data.keys().hasAll([
+        'ownerId', 'partyId', 'type', 'name', 'balance', 'points', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'partyId', 'type', 'name', 'phone', 'balance', 'points', 'createdAt', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == storeId
+      && data.partyId is string && data.partyId == partyId && isValidId(data.partyId)
+      && data.type is string && (data.type == 'customer' || data.type == 'supplier')
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+      && (!('phone' in data) || (data.phone is string && data.phone.size() <= 40))
+      && data.balance is number
+      && data.points is int && data.points >= 0
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSyncedExpense(data, storeId, expenseId) {
+      return data.keys().hasAll([
+        'ownerId', 'expenseId', 'category', 'method', 'amount', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'expenseId', 'category', 'note', 'method', 'amount', 'expenseDate', 'createdAt', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == storeId
+      && data.expenseId is string && data.expenseId == expenseId && isValidId(data.expenseId)
+      && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+      && (!('note' in data) || (data.note is string && data.note.size() <= 200))
+      && data.method is string && data.method.size() >= 1 && data.method.size() <= 24
+      && data.amount is number && data.amount >= 0
+      && (!('expenseDate' in data) || (data.expenseDate is string && data.expenseDate.size() <= 40))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCloudBackup(data, storeId) {
+      return data.keys().hasAll(['ownerId', 'label', 'productsCount', 'salesCount', 'createdAt'])
+      && data.keys().hasOnly(['ownerId', 'label', 'summaryNote', 'productsCount', 'salesCount', 'createdAt'])
+      && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == storeId
+      && data.label is string && data.label.size() >= 1 && data.label.size() <= 120
+      && (!('summaryNote' in data) || (data.summaryNote is string && data.summaryNote.size() <= 300))
+      && data.productsCount is int && data.productsCount >= 0
+      && data.salesCount is int && data.salesCount >= 0
+      && data.createdAt is timestamp;
+    }
+
+    match /stores/{storeId} {
+      allow get: if isValidId(storeId) && isOwner(storeId);
+      allow list: if isSignedInVerified() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(storeId)
+        && isOwner(storeId)
+        && isValidStoreSnapshot(incoming(), storeId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(storeId)
+        && isOwner(storeId)
+        && isValidStoreSnapshot(incoming(), storeId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'businessName', 'businessType', 'currency', 'productsCount',
+          'salesCount', 'customersCount', 'todayRevenue', 'monthRevenue',
+          'monthProfit', 'inventoryValue', 'avgRating', 'ratingsCount',
+          'version', 'updatedAt'
+        ]);
+      allow delete: if isValidId(storeId) && isOwner(storeId);
+
+      match /products/{productId} {
+        allow get: if isValidId(storeId) && isValidId(productId) && isOwner(storeId);
+        allow list: if isSignedInVerified() && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(storeId)
+          && isValidId(productId)
+          && isOwner(storeId)
+          && exists(/databases/$(database)/documents/stores/$(storeId))
+          && isValidSyncedProduct(incoming(), storeId, productId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(storeId)
+          && isValidId(productId)
+          && isOwner(storeId)
+          && isValidSyncedProduct(incoming(), storeId, productId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().productId == existing().productId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'category', 'unit', 'price', 'cost', 'stock', 'minStock', 'active', 'updatedAt'
+          ]);
+        allow delete: if isValidId(storeId) && isValidId(productId) && isOwner(storeId);
+      }
+
+      match /sales/{saleId} {
+        allow get: if isValidId(storeId) && isValidId(saleId) && isOwner(storeId);
+        allow list: if isSignedInVerified() && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(storeId)
+          && isValidId(saleId)
+          && isOwner(storeId)
+          && exists(/databases/$(database)/documents/stores/$(storeId))
+          && isValidSyncedSale(incoming(), storeId, saleId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(storeId)
+          && isValidId(saleId)
+          && isOwner(storeId)
+          && isValidSyncedSale(incoming(), storeId, saleId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().saleId == existing().saleId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'customer', 'method', 'itemsCount', 'subtotal', 'discount',
+            'tax', 'total', 'refunded', 'issuedAt', 'updatedAt'
+          ]);
+        allow delete: if isValidId(storeId) && isValidId(saleId) && isOwner(storeId);
+      }
+
+      match /parties/{partyId} {
+        allow get: if isValidId(storeId) && isValidId(partyId) && isOwner(storeId);
+        allow list: if isSignedInVerified() && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(storeId)
+          && isValidId(partyId)
+          && isOwner(storeId)
+          && exists(/databases/$(database)/documents/stores/$(storeId))
+          && isValidSyncedParty(incoming(), storeId, partyId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(storeId)
+          && isValidId(partyId)
+          && isOwner(storeId)
+          && isValidSyncedParty(incoming(), storeId, partyId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().partyId == existing().partyId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'type', 'name', 'phone', 'balance', 'points', 'updatedAt'
+          ]);
+        allow delete: if isValidId(storeId) && isValidId(partyId) && isOwner(storeId);
+      }
+
+      match /expenses/{expenseId} {
+        allow get: if isValidId(storeId) && isValidId(expenseId) && isOwner(storeId);
+        allow list: if isSignedInVerified() && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(storeId)
+          && isValidId(expenseId)
+          && isOwner(storeId)
+          && exists(/databases/$(database)/documents/stores/$(storeId))
+          && isValidSyncedExpense(incoming(), storeId, expenseId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(storeId)
+          && isValidId(expenseId)
+          && isOwner(storeId)
+          && isValidSyncedExpense(incoming(), storeId, expenseId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().expenseId == existing().expenseId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'category', 'note', 'method', 'amount', 'expenseDate', 'updatedAt'
+          ]);
+        allow delete: if isValidId(storeId) && isValidId(expenseId) && isOwner(storeId);
+      }
+
+      match /backups/{backupId} {
+        allow get: if isValidId(storeId) && isValidId(backupId) && isOwner(storeId);
+        allow list: if isSignedInVerified() && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(storeId)
+          && isValidId(backupId)
+          && isOwner(storeId)
+          && exists(/databases/$(database)/documents/stores/$(storeId))
+          && isValidCloudBackup(incoming(), storeId)
+          && incoming().createdAt == request.time;
+        allow delete: if isValidId(storeId) && isValidId(backupId) && isOwner(storeId);
+      }
+    }
+  }
+}
